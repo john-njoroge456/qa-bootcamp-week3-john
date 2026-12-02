@@ -64,3 +64,17 @@ from agent import run_agent
 | `sql/data-quality.sql` | Five SQL checks on `data/shop.db`. Each query returns the rows that break a data rule (orders with no customer, shared emails, item quantity below 1, negative stock, orders with no items). No rows means the rule holds. |
 | `python_basics/` | Code-along files for dictionaries, functions and conditionals. Run with `python python_basics/<file>.py`. |
 | `src/profile_validator.py` | Python version of the Week 2 profile validator. `is_notified(user)` returns the notifications value, or `False` when settings or notifications are missing. Run with `python src/profile_validator.py`. |
+## Day 13: pytest
+
+Run all tests with `pytest`, or one file with `pytest tests/<file>.py -v`.
+
+| Test file | What it covers |
+|---|---|
+| `tests/test_pytest_basics.py` | pytest basics: assertions, testing for errors, and a parametrized test. |
+| `tests/test_profile_validator.py` | `is_notified` from `src/profile_validator.py`, as one parametrized test with 5 cases (notifications on, no settings, empty settings, opted out, settings `None`). |
+| `tests/test_api.py` | `GET /products` returns 200 with a total above 0, and the first product has a name and a price. |
+| `tests/test_cart.py` | Adding a product to a cart works, and a missing quantity returns 422. Uses the `cart` fixture. |
+| `tests/test_shop_data.py` | The five data rules from `sql/data-quality.sql`, run against `data/shop.db` through the `db` fixture. |
+| `tests/conftest.py` | Fixtures: `cart` creates a cart and deletes it afterwards, even if the test fails. `db` opens `shop.db` read-only and closes it afterwards. |
+
+**Tests that fail on purpose:** 4 tests in `test_shop_data.py` fail because the database really breaks those rules (orders with no customer, shared emails, quantities below 1, orders with no items). These are data problems the tests have found, not mistakes in the tests. The API and cart tests need an internet connection.
