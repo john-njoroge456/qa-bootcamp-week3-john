@@ -3,6 +3,12 @@ SELECT o.* FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE c.i
 
 -- Rule 2: no two customers share an email address
 SELECT email, COUNT(*) FROM customers GROUP BY email HAVING COUNT(*) > 1;
+-- Rule 2 follow-up: which customers share an email
+SELECT id, name, email
+FROM customers
+WHERE email IN (SELECT email FROM customers GROUP BY email HAVING COUNT(*) > 1)
+ORDER BY email;
+
 -- Rule 3: every order item has a quantity of at least 1
 SELECT * FROM order_items WHERE quantity < 1 OR quantity IS NULL;
 -- Rule 4: no product has negative stock
