@@ -21,7 +21,7 @@ def test_adding_a_product_works(cart):
         headers=HEADERS,
         timeout=10,
     )
-    assert add.status_code == 201
+    assert add.status_code == 200
 
     check = requests.get(f"{BASE_URL}/carts/{cart}",
                          headers=HEADERS, timeout=10)
