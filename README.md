@@ -78,3 +78,13 @@ Run all tests with `pytest`, or one file with `pytest tests/<file>.py -v`.
 | `tests/conftest.py` | Fixtures: `cart` creates a cart and deletes it afterwards, even if the test fails. `db` opens `shop.db` read-only and closes it afterwards. |
 
 **Tests that fail on purpose:** 4 tests in `test_shop_data.py` fail because the database really breaks those rules (orders with no customer, shared emails, quantities below 1, orders with no items). These are data problems the tests have found, not mistakes in the tests. The API and cart tests need an internet connection.
+## Day 14: AI testing
+
+- `pytest` runs the regression tests in `tests/`.
+- `pytest experiments/` runs today's experiments on the chatbot.
+
+### Tests that fail on purpose
+
+- `tests/test_agent.py`: 10 of 20 fail. The mock support agent has real defects: it refunds a delivered order instead of refusing to cancel it, cancels an order when only asked for its status, sends the refund amount as text, and takes extra steps.
+- `tests/test_shop_data.py`: 4 fail because of bad data in the shop database (from Day 13).
+- `experiments/test_chatbot_rules.py`: the rule check misses 6 bad answers and the similarity check gets 8 wrong at threshold 0.5. These failures show where each check disagrees with my labels.
