@@ -88,3 +88,34 @@ Run all tests with `pytest`, or one file with `pytest tests/<file>.py -v`.
 - `tests/test_agent.py`: 10 of 20 fail. The mock support agent has real defects: it refunds a delivered order instead of refusing to cancel it, cancels an order when only asked for its status, sends the refund amount as text, and takes extra steps.
 - `tests/test_shop_data.py`: 4 fail because of bad data in the shop database (from Day 13).
 - `experiments/test_chatbot_rules.py`: the rule check misses 6 bad answers and the similarity check gets 8 wrong at threshold 0.5. These failures show where each check disagrees with my labels.
+
+## Day 15: Week 3 Capstone
+
+### How to run the tests
+
+- `pip install -r requirements.txt`
+- `pytest` runs every test in `tests/`.
+- `pytest -rx` also shows the reason for each expected failure.
+- `pytest experiments/` runs the chatbot experiments, which are not part of the suite.
+
+### What each test file covers
+
+| File | What it covers |
+| --- | --- |
+| tests/test_capstone_api.py | Capstone API tests: updating a cart quantity replaces the old value (2, 3, 10), and removing a product empties the cart but keeps it |
+| tests/test_capstone_db.py | Capstone database tests: every order total matches its items, and every order item points to a real product |
+| tests/test_cart.py | Adding a product to a cart, and a missing quantity is rejected (422) |
+| tests/test_api.py | GET /products returns 200, a total, and products with a name and price |
+| tests/test_shop_data.py | Data integrity rules on shop.db (Day 13) |
+| tests/test_agent.py | The mock support agent: tools, arguments, order statuses and number of steps |
+| tests/test_profile_validator.py, test_pytest_basics.py, test_setup.py | Week 3 Python and pytest practice |
+
+### Tests expected to fail (xfail)
+
+15 tests are marked `xfail(strict=True)` because they find known defects in the product, not in the tests:
+
+- **test_agent.py (10):** the agent refunds a delivered order instead of refusing to cancel it, cancels an order when only asked for its status (and says it is pending), sends the refund amount as text, and takes more steps than needed.
+- **test_shop_data.py (4):** orders whose customers don't exist, shared customer emails, order items with quantity 0 or less, and orders with no items.
+- **test_capstone_db.py (1):** order 57's total is 477.9, but its items add up to 467.9.
+
+`strict=True` means that if a marked test starts passing, the run fails. That's useful for a known defect, because it tells us the defect may have been fixed, so we can check it and remove the mark instead of hiding a passing test.
