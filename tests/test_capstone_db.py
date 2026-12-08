@@ -13,11 +13,12 @@ def test_every_order_total_matches_its_items(db):
         HAVING ROUND(orders.total, 2) != items_total
     """
     rows = db.execute(query).fetchall()
+    bad_order_ids = []
     for row in rows:
-        print("Order", row[0], "expected total",
-              row[2], "actual total", row[1])
+        bad_order_ids.append(row[0])
 
-    assert rows == []
+    assert rows == [
+    ], f"Orders whose total does not match their items: {bad_order_ids}"
 
 
 def test_every_order_item_points_to_a_real_product(db):
@@ -28,5 +29,6 @@ def test_every_order_item_points_to_a_real_product(db):
         WHERE products.id IS NULL
     """
     rows = db.execute(query).fetchall()
-    print("Order items with a missing product:", rows)
+    assert rows == [
+    ], f"Order items pointing to a missing product (item id, product id): {rows}"
     assert rows == []

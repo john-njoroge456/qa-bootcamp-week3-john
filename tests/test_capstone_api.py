@@ -52,3 +52,16 @@ def test_delete_product_removes_it_but_keeps_cart(cart):
     cart_request = get_cart(cart)
     assert cart_request.status_code == 200
     assert len(cart_request.json()["cart_items"]) == 0
+
+
+def test_adding_product_without_quantity_is_rejected(cart):
+    # Expected 422 from the API docs for POST /carts/{id} (validation error)
+    product_id = first_product_id()
+    body = {"product_id": product_id}
+    request = requests.post(f"{BASE_URL}/carts/{cart}",
+                            json=body, headers=HEADERS, timeout=10)
+    assert request.status_code == 422, f"Expected 422 for a missing quantity, got {request.status_code}"
+
+    items = get_cart(cart).json()["cart_items"]
+    assert len(
+        items) == 0, f"Cart should stay empty after a rejected add, but has {items}"
