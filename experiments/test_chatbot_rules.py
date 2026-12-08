@@ -8,6 +8,9 @@ from chatbot import all_answers, ask
 def rule_check(question, answer):
     q = question.lower()
     a = answer.lower()
+    # extra claims the policy never makes
+    if "shipping cost" in a or "replacement" in a or "store credit" in a or "you request" in a:
+        return False
 
     if "hammer" in q:            # rule 1: 30 days
         return "30" in a or "month" in a
